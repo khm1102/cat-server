@@ -1,3 +1,5 @@
+from contextlib import asynccontextmanager
+
 from uvicorn import run
 from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
@@ -5,6 +7,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.controllers import api_router, root_router
 from app.core.config import settings
+from app.core.database import init_db
 from app.core.logging import logger
 from app.exceptions import (
     CustomHTTPException,
@@ -15,9 +18,19 @@ from app.exceptions import (
 )
 from app.middlewares.logging import LoggingMiddleware
 
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    await init_db()
+    logger.info("데이터베이스 테이블 생성 완료")
+    yield
+    logger.info("애플리케이션 종료")
+
+
 app = FastAPI(
     title=settings.PROJECT_NAME,
     openapi_url=f"{settings.API_PREFIX}/openapi.json",
+    lifespan=lifespan,
 )
 
 app.add_middleware(LoggingMiddleware)
