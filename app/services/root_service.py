@@ -1,5 +1,5 @@
 from app.core.config import settings
-from app.models.root import RootResponse
+from app.schemas.root import RootResponse
 
 
 class RootService:

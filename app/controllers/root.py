@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 
-from app.models.root import RootResponse
+from app.schemas.root import RootResponse
 from app.services.root_service import RootService
 
 router: APIRouter = APIRouter()
