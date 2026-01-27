@@ -15,7 +15,7 @@ class Base(DeclarativeBase):
 
 
 async def init_db():
-    from app.models.user import User
+    from app.models import Cat, Device, FeedingSession, User
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
 

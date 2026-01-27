@@ -3,6 +3,7 @@ from contextlib import asynccontextmanager
 from uvicorn import run
 from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.controllers import api_router, root_router
@@ -17,6 +18,7 @@ from app.exceptions import (
     validation_exception_handler
 )
 from app.middlewares.logging import LoggingMiddleware
+from app.middlewares.rate_limit import RateLimitMiddleware
 
 
 @asynccontextmanager
@@ -33,6 +35,14 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.CORS_ORIGINS,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+app.add_middleware(RateLimitMiddleware)
 app.add_middleware(LoggingMiddleware)
 
 app.add_exception_handler(CustomHTTPException, custom_exception_handler)
